@@ -1,135 +1,38 @@
-# Akshar Yoga — 40-Day Basic Residential Teacher Training Course (TTC)
+# Akshar Yoga Kendraa — International Online Yoga Teachers' Training Programme (200 Hours)
 
-A high-conversion landing page for **Akshar Yoga's Basic Level Residential Teacher Training Course**, tailored for Meta Ads and Google Ads targeting domestic Indian and international audiences.
-
----
-.
-## Design Scheme & Visual Identity
-
-Engineered in alignment with the **Quiet Luxury & Wellness Retreat** aesthetic:
-- **Palette**: Warm Ivory (`#FBF9F5`), Natural Linen/Sand (`#F3EFEA`), Deep Espresso Charcoal (`#1E1B18`), Muted Earth Taupe (`#7D7358`), and Subtle Champagne Gold (`#C2A267`).
-- **Typography**: 
-  - Headings: `Cormorant Garamond` (editorial serif)
-  - Body: `Inter` (high legibility, generous line height)
-  - Kickers / Overlines: Spaced uppercase tracking (`0.18em` to `0.22em`)
-- **Structure**:
-  - Top announcement banner (`TRANSFORM. DEEPEN. TEACH.`)
-  - Full-bleed cinematic hero with authentic photography and dark gradient overlay
-  - 4-column value strip (`40 Days & 200 Hours`, `Authentic Tradition`, `Residential Living`, `Global Cohorts`)
-  - Split editorial feature blocks with authentic Akshar Yoga photography
-  - 6-pillar curriculum grid with modal drawer
-  - 5-phase 40-day progressive timeline
-  - 3-tier luxury pricing cards with clear INR pricing (`₹1.75L`, `₹3.5L`, `₹5L`)
-  - Purantha vs. CSE residential sanctuary comparison
-  - Dedicated International + Indian admissions guidance with travel/visa advisory
-  - Authentic student testimonials
-  - Accessible FAQ accordion covering all required admissions questions
-  - High-impact dark closing CTA
+A high-conversion landing page for **Akshar Yoga Kendraa's 200-Hour International Online Yoga Teachers' Training Programme (8 Weeks, 100% Online)**, under the vision of **Himalayan Siddhaa Akshar**, designed for Meta Ads and Google Ads targeting both domestic Indian and global audiences.
 
 ---
 
-## Core Offer & Pricing Architecture
+## Programme Highlights
 
-1. **Basic TTC — ₹1.75 Lakh INR**
-   - 40 Days Training (200 Hours)
-   - All Akshar Yoga TTC Material
-   - 2 Diet & Health Consultations
-   - DYC Access — 6 Months
-   - 3 Ayurveda Therapy Sessions at Purantha
-   - Special Training at Purantha (Min 8 sessions during training)
-   - Awaken Tribe — 6 Months
-   - 3-Day Purantha Camp Access
-   - *Not included: Stay, food and travel.*
-
-2. **CSE Residential — ₹3.5 Lakh INR (Residential Experience)**
-   - 40 Days Training
-   - TTC Material
-   - Accommodation at CSE Residences (1 BHK accommodation)
-   - Food included
-   - Travel included
-   - DYC Access — 6 Months
-   - Awaken Tribe — 6 Months
-   - Purantha experiences
-   - 3-Day Purantha Camp Access
-   - *Note: Facility charges are applicable as per residence/hotel terms.*
-
-3. **Purantha Immersion — ₹5 Lakh INR (Full Immersion)**
-   - 40 Days Training
-   - Full Purantha Campus Access
-   - 3 Ayurveda Sessions
-   - 2 Medicinal Showers
-   - 2 Tissue Healing Sessions* (*Subject to recommendation by experts)
-   - Sattvik Food included
-   - Awaken Tribe — 1 Year
-   - DYC — 1 Year
-   - 3-Day Purantha Camp Access
+- **Format**: 100% Online (Live Interactive + Recorded Learning + Independent Study)
+- **Duration**: 8 Weeks • 200 Hours (25 hours/week)
+  - **Live Interactive Training**: 120 Hours (3 hours/day, Monday–Friday)
+  - **Recorded Learning**: 60 Hours
+  - **Assignments & Independent Learning**: 20 Hours
+- **Six Daily Global Live Batches (IST)**: 6:00 AM, 9:00 AM, 12:00 PM, 3:00 PM, 6:00 PM, and 9:00 PM IST — all running in parallel with same-day cross-batch flexibility and automatic browser local time conversion.
+- **Faculty & Capacity**: Max 100 students per batch, led by 1 Lead Master and 4 supporting teachers.
+- **Recognition**: Leading Yoga Institution – Yoga Certification Board (YCB), Ministry of AYUSH, Government of India.
 
 ---
 
-## Conversion & Lead Capture Design
+## Transparent Programme Fees (Applicable Taxes Additional)
 
-1. **Two-Step Application Wizard**:
-   - **Step 1**: Full Name, Email, Phone/WhatsApp (with international dialing code dropdown), Country of residence.
-   - **Step 2**: Yoga experience level, preferred pricing tier (preselected based on which card was clicked), preferred start timing.
-   - **Confirmation**: Instant thank-you screen + direct pre-populated WhatsApp chat link with admissions.
-2. **Talk to Admissions Modal**:
-   - One-step callback request with preferred contact window + direct phone lines (`+91 89717 00394`, `+91 97422 20607`).
-3. **Direct WhatsApp Connect**:
-   - Contextual pre-filled message generator routing inquiries to official admissions line.
-4. **Sticky Mobile CTA Bar**:
-   - Persistent on scroll (`₹1.75L INR onwards | APPLY NOW` + WhatsApp icon) optimized for Meta mobile ad traffic.
+- **India Approved Base Fee**: **₹35,000** (+ applicable taxes)
+- **International Approved Base Fee**: **USD 497** or equivalent local currency (+ applicable taxes)
+- **Optional Premium Packages**:
+  - **Standard International Programme**: USD 497
+  - **Advanced**: USD 997 (additional masterclasses, specialised modules, and group mentoring)
+  - **Exclusive**: USD 1,997 (personalised mentoring, individual assessments, and career guidance)
 
 ---
 
-## Analytics, Ad Tracking & GTM DataLayer
-
-Tracks the following events via `window.dataLayer.push()`:
-- `page_view`
-- `cta_click`
-- `apply_click`
-- `form_start`
-- `form_submit`
-- `whatsapp_click`
-- `phone_click`
-- `pricing_option_selected`
-- `curriculum_open`
-- `scroll_50`
-- `scroll_90`
-
-### UTM & Ad Parameter Persistence
-Automatically captures and retains the following parameters in `sessionStorage` and `localStorage`, passing them into form submission payloads:
-- `utm_source`
-- `utm_medium`
-- `utm_campaign`
-- `utm_content`
-- `utm_term`
-- `gclid`
-- `fbclid`
-
----
-
-## SEO & Rich Schemas
-
-- **H1**: Singular, editorial H1 matching prompt specifications.
-- **Canonical URL**: `https://aksharyoga.com/basic-residential-ttc`
-- **JSON-LD Schema**:
-  - `EducationalOrganization`
-  - `Course` (with structured `Offer` items in INR)
-  - `FAQPage`
-
----
-
-## Running the Preview Server
-
-To start the local preview server:
+## Running Locally & Testing
 
 ```bash
+npm test
 npm start
 ```
-or
-```bash
-node scripts/local-server.js
-```
 
-The landing page will be available at:
-`http://localhost:3000`
+The landing page will be available at `http://localhost:3000`.

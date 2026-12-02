@@ -28,7 +28,6 @@ const server = http.createServer((req, res) => {
 
   const filePath = path.join(ROOT_DIR, reqPath);
 
-  // Security: prevent directory traversal
   if (!filePath.startsWith(ROOT_DIR)) {
     res.writeHead(403);
     res.end('Forbidden');
@@ -57,5 +56,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`Akshar Yoga 40-Day Residential TTC Landing Page running at http://localhost:${PORT}`);
+  console.log(`Akshar Yoga 200-Hour International Online TTC Landing Page running at http://localhost:${PORT}`);
 });

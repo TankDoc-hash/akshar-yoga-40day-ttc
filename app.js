@@ -1,6 +1,6 @@
 /**
- * AKSHAR YOGA — 40-DAY BASIC LEVEL RESIDENTIAL TTC
- * Core Interactive Controller & Ad Conversion Engine
+ * AKSHAR YOGA KENDRAA — 200-HOUR INTERNATIONAL ONLINE YOGA TEACHERS' TRAINING PROGRAMME
+ * Core Interactive Controller, Local Batch Time Converter & Ad Conversion Engine
  */
 
 (function () {
@@ -11,46 +11,32 @@
     admissionsPhone: '+918971700394',
     admissionsPhoneAlt: '+919742220607',
     whatsappNumber: '918971700394',
-    currency: 'INR',
-    defaultTier: 'immersive',
+    defaultTier: 'standard-intl',
     tiers: {
-      'seeker': {
-        name: 'Seeker',
-        price: '₹1.75 Lakh INR',
-        tagline: '40 Days Foundational Training'
+      'standard-india': {
+        name: 'Standard Programme (India)',
+        price: '₹35,000 + applicable taxes',
+        tagline: '200-Hour Online TTC (India Residents)'
       },
-      'immersive': {
-        name: 'Immersive',
-        price: '₹3.5 Lakh INR',
-        tagline: 'CSE Residential Experience'
+      'standard-intl': {
+        name: 'Standard International Programme',
+        price: 'USD 497 + applicable taxes',
+        tagline: '200-Hour International Online TTC'
       },
-      'ultimate': {
-        name: 'Ultimate',
-        price: '₹5 Lakh INR',
-        tagline: 'Purantha Sanctuary Immersion'
+      'advanced': {
+        name: 'Advanced Programme',
+        price: 'USD 997 + applicable taxes',
+        tagline: 'Additional Masterclasses & Group Mentoring'
       },
-      'basic-ttc': {
-        name: 'Seeker',
-        price: '₹1.75 Lakh INR',
-        tagline: '40 Days Foundational Training'
-      },
-      'cse-residential': {
-        name: 'Immersive',
-        price: '₹3.5 Lakh INR',
-        tagline: 'CSE Residential Experience'
-      },
-      'purantha-immersion': {
-        name: 'Ultimate',
-        price: '₹5 Lakh INR',
-        tagline: 'Purantha Sanctuary Immersion'
-      },
-      'help-choose': {
-        name: 'Admissions Guidance',
-        price: 'Flexible',
-        tagline: 'Help Me Choose'
+      'exclusive': {
+        name: 'Exclusive Programme',
+        price: 'USD 1,997 + applicable taxes',
+        tagline: 'Personalised 1-on-1 Mentoring & Career Guidance'
       }
     }
   };
+
+  let tierLockedByTrigger = false;
 
   // --- Analytics & GTM Layer ---
   window.dataLayer = window.dataLayer || [];
@@ -63,7 +49,6 @@
       ...eventParams
     };
     window.dataLayer.push(payload);
-    // Development console log for inspection
     console.log(`[Analytics Event: ${eventName}]`, payload);
   }
 
@@ -99,6 +84,56 @@
     }
   }
 
+  // --- Convert 6 Daily IST Batches to Visitor's Local Time ---
+  function initBatchLocalTimes() {
+    const batchCards = document.querySelectorAll('.batch-card[data-ist-hour]');
+    if (!batchCards.length) return;
+
+    let userTz = '';
+    try {
+      userTz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    } catch (e) {
+      userTz = '';
+    }
+
+    const isIST = userTz === 'Asia/Kolkata' || userTz === 'Asia/Calcutta';
+
+    batchCards.forEach(card => {
+      const istHour = parseInt(card.getAttribute('data-ist-hour'), 10);
+      const istMin = parseInt(card.getAttribute('data-ist-minute') || '0', 10);
+      const localEl = card.querySelector('.batch-local-time');
+      if (!localEl || Number.isNaN(istHour)) return;
+
+      if (isIST) {
+        localEl.textContent = 'Matches your local time (IST)';
+        return;
+      }
+
+      try {
+        // IST is UTC+5:30 (330 minutes ahead of UTC)
+        const now = new Date();
+        const utcMs = Date.UTC(
+          now.getUTCFullYear(),
+          now.getUTCMonth(),
+          now.getUTCDate(),
+          istHour - 5,
+          istMin - 30,
+          0
+        );
+        const dateObj = new Date(utcMs);
+        const formatted = new Intl.DateTimeFormat(undefined, {
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true,
+          timeZoneName: 'short'
+        }).format(dateObj);
+        localEl.textContent = `Your time: ${formatted}`;
+      } catch (e) {
+        // Keep static IST fallback
+      }
+    });
+  }
+
   // --- Scroll Tracking (50% and 90%) ---
   let trackedScroll50 = false;
   let trackedScroll90 = false;
@@ -119,7 +154,6 @@
         trackEvent('scroll_90', { depth: 90 });
       }
 
-      // Mobile sticky CTA visibility
       const stickyBar = document.getElementById('sticky-mobile-bar');
       if (stickyBar) {
         if (window.scrollY > 380) {
@@ -131,7 +165,6 @@
     }, { passive: true });
   }
 
-  // --- Modal Management ---
   // --- Modal Management ---
   function openModal(modalId) {
     // 1. Close any currently open modals first so modals never overlap or obscure each other
@@ -175,7 +208,6 @@
       if (ind2) { ind2.classList.remove('active'); ind2.classList.remove('completed'); }
     }
 
-    // Focus first input or close button
     setTimeout(() => {
       const focusable = modal.querySelector('input:not([type="hidden"]), select, textarea, button');
       if (focusable) focusable.focus();
@@ -187,8 +219,7 @@
     if (!modal) return;
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
-    
-    // Check if any other modal is still open before restoring body scroll
+
     const remainingOpen = document.querySelectorAll('.modal-backdrop.open');
     if (remainingOpen.length === 0) {
       document.body.style.overflow = '';
@@ -196,7 +227,6 @@
   }
 
   function initModals() {
-    // Backdrop and close buttons
     document.querySelectorAll('.modal-backdrop').forEach(modal => {
       modal.addEventListener('click', (e) => {
         if (e.target === modal || e.target.closest('.modal-close-btn')) {
@@ -205,7 +235,6 @@
       });
     });
 
-    // Keyboard Escape to close
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         document.querySelectorAll('.modal-backdrop.open').forEach(modal => {
@@ -219,6 +248,8 @@
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         const tier = btn.getAttribute('data-tier') || CONFIG.defaultTier;
+        const isSpecificPricingCta = btn.closest('.pricing-card') !== null;
+        tierLockedByTrigger = isSpecificPricingCta;
         selectPricingTierInForm(tier);
         openModal('modal-application');
         trackEvent('apply_click', { selected_tier: tier, trigger_element: btn.innerText.trim() });
@@ -266,11 +297,10 @@
     form.addEventListener('focusin', () => {
       if (!hasStarted) {
         hasStarted = true;
-        trackEvent('form_start', { form_name: 'ttc_application' });
+        trackEvent('form_start', { form_name: 'online_ttc_application' });
       }
     });
 
-    // Handle Option Card selection visual feedback
     const optionCards = form.querySelectorAll('.option-radio-card');
     optionCards.forEach(card => {
       card.addEventListener('click', () => {
@@ -279,12 +309,12 @@
         const radio = card.querySelector('input[type="radio"]');
         if (radio) {
           radio.checked = true;
+          tierLockedByTrigger = true;
           trackEvent('pricing_option_selected', { tier: radio.value });
         }
       });
     });
 
-    // Step 1 to Step 2 Transition
     const nextBtn = document.getElementById('btn-step-1-next');
     const backBtn = document.getElementById('btn-step-2-back');
     const step1El = document.getElementById('form-step-1');
@@ -321,7 +351,6 @@
       nextBtn.addEventListener('click', () => {
         clearStepErrors();
 
-        // Validate Step 1
         const nameInput = document.getElementById('app-name');
         const emailInput = document.getElementById('app-email');
         const phoneInput = document.getElementById('app-phone');
@@ -347,14 +376,17 @@
           return;
         }
 
-        // Proceed to Step 2
+        // Auto-select India or International Standard package based on Country unless user picked a specific card
+        if (!tierLockedByTrigger) {
+          selectPricingTierInForm(countryInput.value === 'India' ? 'standard-india' : 'standard-intl');
+        }
+
         step1El.style.display = 'none';
         step2El.style.display = 'block';
         indicator1.classList.add('completed');
         indicator2.classList.add('active');
         trackEvent('cta_click', { cta_name: 'application_step_1_complete' });
 
-        // Focus first control in Step 2
         const firstStep2 = step2El.querySelector('select, input, button');
         if (firstStep2) firstStep2.focus();
       });
@@ -386,11 +418,11 @@
       const finalPayload = {
         ...data,
         ...utms,
+        programme: '200-Hour International Online Yoga Teachers Training Programme',
         submittedAt: new Date().toISOString(),
         pageUrl: window.location.href
       };
 
-      // Save submission locally for reliability
       try {
         const pastSubmissions = JSON.parse(localStorage.getItem('ay_applications') || '[]');
         pastSubmissions.push(finalPayload);
@@ -399,20 +431,19 @@
         console.warn('Could not save application to localStorage', err);
       }
 
-      // Track primary conversion
       trackEvent('form_submit', {
-        form_name: 'ttc_application',
+        form_name: 'online_ttc_application',
         applicant_name: data.fullName,
         tier: data.preferred_option,
+        preferred_batch: data.preferredBatch,
         country: data.country
       });
 
-      // Show Success View & Auto-Redirect to WhatsApp
-      showFormSuccess(data.fullName, data.preferred_option);
+      showFormSuccess(data.fullName, data.preferred_option, data.preferredBatch);
     });
   }
 
-  function showFormSuccess(applicantName, selectedTier) {
+  function showFormSuccess(applicantName, selectedTier, preferredBatch) {
     const formWizard = document.getElementById('application-wizard-form');
     const successBox = document.getElementById('application-success-view');
     const successNameEl = document.getElementById('success-applicant-name');
@@ -422,17 +453,16 @@
     if (successBox) successBox.style.display = 'block';
     if (successNameEl) successNameEl.innerText = applicantName || 'Namaste';
 
-    // Build personalized WhatsApp link
-    const tierInfo = CONFIG.tiers[selectedTier] || CONFIG.tiers['immersive'];
+    const tierInfo = CONFIG.tiers[selectedTier] || CONFIG.tiers['standard-intl'];
+    const batchText = preferredBatch ? ` Preferred batch: ${preferredBatch}.` : '';
     const message = encodeURIComponent(
-      `Namaste Akshar Yoga Admissions, I have just submitted my application for the 40-Day Basic Residential TTC (${tierInfo.name} Tier - ${tierInfo.price}). My name is ${applicantName}. Could you please guide me on the next steps?`
+      `Namaste Akshar Yoga Kendraa Admissions, I have just submitted my application for the 200-Hour International Online Yoga Teachers' Training Programme (${tierInfo.name} - ${tierInfo.price}).${batchText} My name is ${applicantName}. Could you please guide me on the next steps?`
     );
     const waUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${message}`;
     if (whatsappBtn) {
       whatsappBtn.href = waUrl;
     }
 
-    // Auto-redirect notice & countdown
     let redirectNotice = document.getElementById('redirect-countdown-notice');
     if (!redirectNotice && successBox) {
       redirectNotice = document.createElement('p');
@@ -482,7 +512,7 @@
       });
 
       const message = encodeURIComponent(
-        `Namaste Akshar Yoga Admissions, I requested a callback regarding the 40-Day Basic Residential TTC. My name is ${data.callbackName || ''}, and my preferred time is ${data.callbackTime || 'Afternoon'}.`
+        `Namaste Akshar Yoga Kendraa Admissions, I requested a callback regarding the 200-Hour International Online Yoga Teachers' Training Programme. My name is ${data.callbackName || ''}, and my preferred time is ${data.callbackTime || 'Afternoon'}.`
       );
       const waUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${message}`;
 
@@ -494,7 +524,7 @@
             </svg>
           </div>
           <h3 class="serif">Request Received</h3>
-          <p>Thank you, <strong>${data.callbackName || ''}</strong>. Our admissions counselor will call you within your requested window.</p>
+          <p>Thank you, <strong>${data.callbackName || ''}</strong>. Our online admissions counselor will connect within your requested window.</p>
           <a href="${waUrl}" class="btn btn-whatsapp" style="width: 100%; justify-content: center; margin-top: 14px;">
             Chat on WhatsApp Immediately →
           </a>
@@ -528,7 +558,6 @@
       button.addEventListener('click', () => {
         const isActive = item.classList.contains('active');
 
-        // Close other items for compact scanning
         faqItems.forEach(other => {
           if (other !== item) {
             other.classList.remove('active');
@@ -537,7 +566,6 @@
           }
         });
 
-        // Toggle current item
         if (isActive) {
           item.classList.remove('active');
           button.setAttribute('aria-expanded', 'false');
@@ -550,19 +578,35 @@
     });
   }
 
-  // --- WhatsApp & Direct Click Tracking ---
+  // --- WhatsApp, Checkout, Webinar & Direct Click Tracking ---
   function initDirectClickTracking() {
-    // WhatsApp clicks
     document.querySelectorAll('a[href*="wa.me"]').forEach(link => {
       link.addEventListener('click', () => {
         trackEvent('whatsapp_click', { link_url: link.href, link_text: link.innerText.trim() });
       });
     });
 
-    // Phone call clicks
     document.querySelectorAll('a[href^="tel:"]').forEach(link => {
       link.addEventListener('click', () => {
         trackEvent('phone_click', { phone_number: link.href, link_text: link.innerText.trim() });
+      });
+    });
+
+    document.querySelectorAll('.trigger-checkout-link').forEach(link => {
+      link.addEventListener('click', () => {
+        trackEvent('checkout_cta_click', {
+          plan: link.getAttribute('data-plan') || 'standard-intl',
+          link_text: link.innerText.trim()
+        });
+      });
+    });
+
+    document.querySelectorAll('.trigger-webinar-link').forEach(link => {
+      link.addEventListener('click', () => {
+        trackEvent('webinar_cta_click', {
+          source_plan: link.getAttribute('data-plan') || 'general',
+          link_text: link.innerText.trim()
+        });
       });
     });
   }
@@ -609,12 +653,8 @@
       document.body.style.overflow = '';
     }
 
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', openNav);
-    }
-    if (closeBtn) {
-      closeBtn.addEventListener('click', closeNav);
-    }
+    if (toggleBtn) toggleBtn.addEventListener('click', openNav);
+    if (closeBtn) closeBtn.addEventListener('click', closeNav);
 
     backdrop.addEventListener('click', (e) => {
       if (e.target === backdrop) closeNav();
@@ -625,9 +665,33 @@
     });
   }
 
+  // --- Accessible 3-Tab Switcher (Section 3: Syllabus / Batches / Certification) ---
+  function initProgrammeTabs() {
+    const tabBtns = document.querySelectorAll('.programme-tab-btn');
+    const tabPanels = document.querySelectorAll('.programme-tab-panel');
+    if (!tabBtns.length || !tabPanels.length) return;
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-tab');
+        tabBtns.forEach(b => {
+          const isMatch = b === btn;
+          b.classList.toggle('active', isMatch);
+          b.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        });
+        tabPanels.forEach(panel => {
+          panel.classList.toggle('active', panel.id === targetId);
+        });
+        trackEvent('programme_tab_switch', { tab: targetId });
+      });
+    });
+  }
+
   // --- Initialization on DOM Ready ---
   document.addEventListener('DOMContentLoaded', () => {
     captureAndPersistUTMs();
+    initBatchLocalTimes();
+    initProgrammeTabs();
     initScrollTracking();
     initScrollReveal();
     initMobileNav();

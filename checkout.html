@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Enrol Now — 15th Jan Batch | Akshar Yoga 200hr Online Yoga Teacher Training Checkout</title>
+  <meta name="description" content="Complete enrolment for Akshar Yoga Kendraa's 15th January 200hr online yoga teacher training program. Razorpay-ready checkout for India and International candidates.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="icon" type="image/png" href="images/akshar_yoga_logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="styles.css?v=6.0">
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    SECURE ONLINE ENROLMENT • NEXT BATCH STARTS <strong>15TH JANUARY</strong> • 200-HR ONLINE YOGA TEACHER TRAINING
+  </div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-container">
+      <a href="index.html" class="brand-link" aria-label="Back to Akshar Yoga Online TTC">
+        <img src="images/akshar_yoga_logo.png" alt="Akshar Yoga Kendraa Official Emblem" class="brand-logo-img" width="38" height="38">
+        <span class="brand-title">AKSHAR YOGA</span>
+      </a>
+
+      <div class="header-actions">
+        <a href="index.html#pricing" class="btn btn-secondary" style="padding: 10px 18px;">
+          ← Back to Plans
+        </a>
+        <a href="webinar.html" class="btn btn-webinar-link" style="width: auto; padding: 10px 16px;">
+          Book 1-Hr Masterclass Instead
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Subpage Hero -->
+  <section class="subpage-hero">
+    <div class="container">
+      <span class="kicker kicker-light">Step Into Your 8-Week Journey</span>
+      <h1 class="section-title">Complete Your Online TTC Enrolment</h1>
+      <p class="subpage-hero-desc">
+        Confirm your selected programme tier, share your onboarding details, and proceed through our Razorpay-ready payment gateway to reserve your cohort seat.
+      </p>
+    </div>
+  </section>
+
+  <!-- Main Checkout Layout -->
+  <main class="subpage-main">
+    <div class="container">
+      <div class="subpage-grid">
+
+        <!-- Left Column: Candidate Details & Dummy Razorpay Gateway -->
+        <div class="subpage-card">
+          <div id="checkout-form-container">
+            <span class="kicker">Step 1 of 2 • Your Details</span>
+            <h2>Candidate &amp; Payment Details</h2>
+            <p class="subpage-card-lead">
+              Your 12-month learning portal credentials and live Zoom/batch schedule will be sent to this email and WhatsApp number.
+            </p>
+
+            <!-- Plan Quick Switcher -->
+            <div class="form-group">
+              <label class="form-label">Selected Programme Package</label>
+              <div class="checkout-plan-switcher" id="checkout-plan-switcher">
+                <button type="button" class="plan-chip-btn" data-plan="standard-india">
+                  <span class="plan-chip-title">Standard (India)</span>
+                  <span class="plan-chip-price">₹35,000 + taxes</span>
+                </button>
+                <button type="button" class="plan-chip-btn" data-plan="standard-intl">
+                  <span class="plan-chip-title">Standard (International)</span>
+                  <span class="plan-chip-price">USD 497 + taxes</span>
+                </button>
+                <button type="button" class="plan-chip-btn" data-plan="advanced">
+                  <span class="plan-chip-title">Advanced Mentoring</span>
+                  <span class="plan-chip-price">USD 997 + taxes</span>
+                </button>
+                <button type="button" class="plan-chip-btn" data-plan="exclusive">
+                  <span class="plan-chip-title">Exclusive 1-on-1</span>
+                  <span class="plan-chip-price">USD 1,997 + taxes</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="checkout-error-box" class="inline-error-box" role="alert"></div>
+
+            <form id="checkout-form" novalidate>
+              <div class="form-group">
+                <label for="checkout-name" class="form-label">Full Name (For Certificate) *</label>
+                <input type="text" id="checkout-name" name="fullName" class="form-input" placeholder="e.g. Ananya Rao" required autocomplete="name">
+              </div>
+
+              <div class="form-group">
+                <label for="checkout-email" class="form-label">Email Address *</label>
+                <input type="email" id="checkout-email" name="email" class="form-input" placeholder="e.g. ananya@example.com" required autocomplete="email">
+              </div>
+
+              <div class="form-group">
+                <label for="checkout-phone" class="form-label">Phone / WhatsApp Number *</label>
+                <div class="phone-input-row">
+                  <select id="checkout-phone-code" name="phoneCountryCode" class="form-select" aria-label="Country Code">
+                    <option value="+91" selected>IN (+91)</option>
+                    <option value="+1">US/CA (+1)</option>
+                    <option value="+44">UK (+44)</option>
+                    <option value="+971">AE (+971)</option>
+                    <option value="+65">SG (+65)</option>
+                    <option value="+61">AU (+61)</option>
+                    <option value="+49">DE (+49)</option>
+                    <option value="+33">FR (+33)</option>
+                    <option value="+81">JP (+81)</option>
+                    <option value="other">Other</option>
+                  </select>
+                  <input type="tel" id="checkout-phone" name="phone" class="form-input" placeholder="Mobile / WhatsApp Number" required autocomplete="tel">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="checkout-country" class="form-label">Country of Residence *</label>
+                <select id="checkout-country" name="country" class="form-select" required>
+                  <option value="India" selected>India</option>
+                  <option value="United States">United States</option>
+                  <option value="United Kingdom">United Kingdom</option>
+                  <option value="Canada">Canada</option>
+                  <option value="Singapore">Singapore</option>
+                  <option value="United Arab Emirates">United Arab Emirates</option>
+                  <option value="Australia">Australia</option>
+                  <option value="Germany">Germany</option>
+                  <option value="France">France</option>
+                  <option value="Other">Other Country</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="checkout-batch" class="form-label">Preferred Daily Live Batch (IST) *</label>
+                <select id="checkout-batch" name="preferredBatch" class="form-select">
+                  <option value="Batch 01 — 6:00 AM IST (Early Morning)">Batch 01 — 6:00 AM IST (Early Morning)</option>
+                  <option value="Batch 02 — 9:00 AM IST (Morning)">Batch 02 — 9:00 AM IST (Morning)</option>
+                  <option value="Batch 03 — 12:00 PM IST (Midday)">Batch 03 — 12:00 PM IST (Midday)</option>
+                  <option value="Batch 04 — 3:00 PM IST (Afternoon)">Batch 04 — 3:00 PM IST (Afternoon)</option>
+                  <option value="Batch 05 — 6:00 PM IST (Evening)" selected>Batch 05 — 6:00 PM IST (Evening)</option>
+                  <option value="Batch 06 — 9:00 PM IST (Late Evening)">Batch 06 — 9:00 PM IST (Late Evening)</option>
+                  <option value="Flexible across multiple daily batches">Flexible across multiple daily batches</option>
+                </select>
+              </div>
+
+              <!-- Dummy Payment Gateway Preview (Razorpay API Ready) -->
+              <div style="margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--color-border-subtle);">
+                <span class="kicker">Step 2 of 2 • Payment Gateway (Razorpay Ready)</span>
+
+                <div class="gateway-demo-banner">
+                  <strong>Demo Payment Gateway Mode:</strong> Live Razorpay API checkout will be connected here. You can test the complete payment flow below safely — <strong>no real card or UPI charge will be made</strong>.
+                </div>
+
+                <label class="form-label">Preferred Razorpay Payment Method</label>
+                <input type="hidden" id="checkout-pm-value" name="paymentMethod" value="Card / International Card">
+                <div class="payment-method-tabs" role="radiogroup" aria-label="Payment method">
+                  <button type="button" class="pm-tab selected" data-pm="Card / International Card">Credit / Debit Card</button>
+                  <button type="button" class="pm-tab" data-pm="UPI / QR (Razorpay)">UPI / QR</button>
+                  <button type="button" class="pm-tab" data-pm="Netbanking / Wallet">Netbanking</button>
+                </div>
+
+                <button type="submit" id="checkout-pay-btn" class="btn btn-primary form-btn-submit">
+                  <span id="checkout-pay-btn-label">Proceed to Pay (Demo Razorpay Gateway)</span>
+                  <svg class="btn-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </button>
+
+                <div class="razorpay-trust-strip">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                  <span>256-Bit SSL Encrypted • Razorpay API Integration Architecture</span>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Demo Payment Success / Enrolment Receipt -->
+          <div id="checkout-success-view" class="modal-success-state" style="display: none;">
+            <div class="success-icon-wrap">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <span class="kicker">Demo Payment Completed</span>
+            <h3 class="serif">Welcome to Akshar Yoga Kendraa, <span id="receipt-name">Student</span>.</h3>
+            <p style="margin-bottom: 16px;">
+              Your simulated Razorpay enrolment transaction succeeded. Once live Razorpay keys are enabled, this step triggers instant invoicing &amp; portal onboarding.
+            </p>
+
+            <div class="booking-receipt-box">
+              <div class="booking-receipt-row">
+                <span>Demo Order ID</span>
+                <span id="receipt-order-id">order_demo_0000</span>
+              </div>
+              <div class="booking-receipt-row">
+                <span>Demo Payment ID</span>
+                <span id="receipt-payment-id">pay_demo_0000</span>
+              </div>
+              <div class="booking-receipt-row">
+                <span>Programme Package</span>
+                <span id="receipt-plan">—</span>
+              </div>
+              <div class="booking-receipt-row">
+                <span>Amount (Base + Est. Tax)</span>
+                <span id="receipt-amount">—</span>
+              </div>
+              <div class="booking-receipt-row">
+                <span>Preferred Live Batch</span>
+                <span id="receipt-batch">—</span>
+              </div>
+              <div class="booking-receipt-row">
+                <span>Payment Mode</span>
+                <span id="receipt-pm">—</span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <a id="receipt-whatsapp-btn" href="https://wa.me/918971700394" class="btn btn-whatsapp" target="_blank" rel="noopener" style="width: 100%;">
+                <span>Complete Onboarding on WhatsApp →</span>
+              </a>
+              <a href="index.html" class="btn btn-secondary" style="width: 100%;">
+                <span>Return to Programme Page</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Order Summary & Reassurance -->
+        <aside>
+          <div class="subpage-card" style="margin-bottom: 24px;">
+            <span class="kicker">Order Summary</span>
+            <h2 id="summary-plan-name">Standard Programme</h2>
+            <p class="subpage-card-lead" id="summary-plan-tagline">Complete 8-Week 200-Hour Online Yoga Teacher Training</p>
+
+            <div class="order-summary-row">
+              <span>Cohort Start Date</span>
+              <strong>15th January</strong>
+            </div>
+            <div class="order-summary-row">
+              <span>Approved Base Fee</span>
+              <strong id="summary-base-fee">USD 497</strong>
+            </div>
+            <div class="order-summary-row">
+              <span id="summary-tax-label">Applicable Taxes</span>
+              <span id="summary-tax-value">Calculated at live checkout</span>
+            </div>
+            <div class="order-summary-row total-row">
+              <span>Payable Now (Base Preview)</span>
+              <span id="summary-total">USD 497 + taxes</span>
+            </div>
+
+            <div style="margin-top: 22px;">
+              <p style="font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-taupe); margin-bottom: 12px;">
+                Included in Your Enrolment:
+              </p>
+              <ul class="completion-rules-list" id="summary-inclusions"></ul>
+            </div>
+          </div>
+
+          <div class="subpage-card" style="background-color: var(--color-sand);">
+            <span class="kicker">Want to Talk Before Paying?</span>
+            <h3 class="serif" style="font-size: 1.45rem; color: var(--color-espresso); margin-bottom: 8px;">Not 100% Ready Today?</h3>
+            <p style="font-size: 0.88rem; color: var(--color-body); line-height: 1.6; margin-bottom: 18px;">
+              Book a free 1-hour live Masterclass webinar to meet our faculty, explore the syllabus, and clarify any questions before making payment.
+            </p>
+            <a href="webinar.html" class="btn btn-webinar-link" style="width: 100%;">
+              <span>Know More — Book 1-Hr Masterclass →</span>
+            </a>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top: 0;">
+        <p>&copy; 2026 Akshar Yoga Kendraa. All rights reserved.</p>
+        <p>200-Hour International Online Yoga Teachers' Training Programme.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="checkout.js?v=1.1" defer></script>
+</body>
+</html>

@@ -1,16 +1,17 @@
 {
-  "name": "akshar-yoga-40-day-residential-ttc",
-  "version": "1.0.0",
-  "description": "Akshar Yoga 40-Day Basic Level Residential Teacher Training Course Landing Page",
+  "name": "akshar-yoga-200hr-online-ttc",
+  "version": "2.0.0",
+  "description": "Akshar Yoga Kendraa 200-Hour International Online Yoga Teachers' Training Programme Landing Page",
   "main": "scripts/local-server.js",
   "scripts": {
-    "start": "node scripts/local-server.js"
+    "start": "node scripts/local-server.js",
+    "test": "node scripts/test-forms.js"
   },
   "keywords": [
     "akshar-yoga",
-    "yoga-ttc",
+    "online-yoga-ttc",
     "teacher-training",
-    "residential-yoga",
+    "international-online-yoga",
     "200-hour-yoga"
   ],
   "author": "Akshar Yoga Kendraa",

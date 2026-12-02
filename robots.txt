@@ -1,5 +1,5 @@
-# Robots.txt for Akshar Yoga Teacher Training Course
-# https://aksharyoga.com/basic-residential-ttc
+# Robots.txt for Akshar Yoga Kendraa International Online Yoga Teachers' Training Programme
+# https://aksharyoga.com/online-yoga-ttc
 
 User-agent: *
 Allow: /
