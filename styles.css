@@ -1354,11 +1354,13 @@ button {
 }
 
 .pricing-amount {
-  font-family: var(--font-serif);
-  font-size: 2.6rem;
-  font-weight: 500;
+  font-family: var(--font-sans);
+  font-size: 2.1rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--color-espresso);
-  line-height: 1;
+  line-height: 1.1;
   margin-bottom: 6px;
 }
 
@@ -2190,11 +2192,13 @@ button {
 }
 
 .sticky-pricing-val {
-  font-family: var(--font-serif);
-  font-size: 1.15rem;
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
   font-weight: 700;
+  letter-spacing: -0.015em;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--color-espresso);
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 .sticky-actions-wrap {
@@ -2661,10 +2665,13 @@ button {
 }
 
 .curriculum-total-stat strong {
-  font-family: var(--font-serif);
-  font-size: 1.5rem;
+  font-family: var(--font-sans);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--color-gold-light);
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 .curriculum-total-stat span {
@@ -2916,11 +2923,13 @@ button {
 }
 
 .batch-ist-time {
-  font-family: var(--font-serif);
-  font-size: 1.9rem;
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--color-espresso);
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 .batch-local-time {
@@ -3342,11 +3351,13 @@ button {
 }
 
 .market-fee-amount {
-  font-family: var(--font-serif);
-  font-size: 2.2rem;
-  font-weight: 500;
+  font-family: var(--font-sans);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--color-white);
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 .market-fee-note {
@@ -3385,7 +3396,7 @@ button {
 }
 
 .pricing-dual-col .pricing-amount {
-  font-size: 2rem;
+  font-size: 1.55rem;
 }
 
 .pricing-cta-stack {
@@ -3821,10 +3832,11 @@ button {
 }
 
 .date-tile-num {
-  font-family: var(--font-serif);
-  font-size: 1.5rem;
-  font-weight: 600;
-  line-height: 1.15;
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.2;
   margin: 2px 0;
 }
 
@@ -3889,9 +3901,11 @@ button {
 }
 
 .slot-time-main {
-  font-family: var(--font-serif);
-  font-size: 1.35rem;
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--color-espresso);
 }
 
@@ -4086,11 +4100,13 @@ button {
 }
 
 .hero-stat-value {
-  font-family: var(--font-serif);
-  font-size: clamp(1.15rem, 2vw, 1.38rem);
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 1.6vw, 1.15rem);
   font-weight: 600;
+  letter-spacing: -0.015em;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--color-gold-light);
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
 .hero-stat-label {
@@ -4321,13 +4337,13 @@ button {
     padding: 46px 0;
   }
   .pricing-dual-col .pricing-amount {
-    font-size: 1.68rem;
+    font-size: 1.32rem;
   }
   .market-fee-amount {
-    font-size: 1.85rem;
+    font-size: 1.65rem;
   }
   .sticky-pricing-val {
-    font-size: 0.98rem;
+    font-size: 0.9rem;
   }
   .sticky-btn-apply {
     padding: 9px 11px;
