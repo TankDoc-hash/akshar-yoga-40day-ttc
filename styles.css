@@ -396,11 +396,12 @@ button {
 
 .brand-title {
   font-family: var(--font-serif);
-  font-size: 1.35rem;
+  font-size: clamp(1rem, 1.4vw, 1.22rem);
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--color-espresso);
   line-height: 1;
+  white-space: nowrap;
 }
 
 .main-nav {
@@ -552,8 +553,8 @@ button {
     height: 32px;
   }
   .brand-title {
-    font-size: 1.05rem;
-    letter-spacing: 0.05em;
+    font-size: 0.92rem;
+    letter-spacing: 0.04em;
   }
   .header-actions {
     gap: 6px;
@@ -4295,7 +4296,11 @@ button {
 }
 
 .nav-links {
-  gap: 26px;
+  gap: clamp(16px, 1.8vw, 26px);
+}
+
+.nav-links a {
+  white-space: nowrap;
 }
 
 @media (max-width: 991px) {
