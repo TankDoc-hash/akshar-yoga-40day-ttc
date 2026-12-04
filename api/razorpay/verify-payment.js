@@ -1,11 +1,10 @@
 /**
  * POST /api/razorpay/verify-payment
- * Verifies Razorpay HMAC-SHA256 payment signature on the backend before fulfilling enrolment.
- * Environment Variable required:
- *   - RAZORPAY_KEY_SECRET
+ * Verifies Razorpay HMAC-SHA256 payment signature on the backend and marks Lead as Enrolled - Paid in Zoho CRM.
  */
 
 const crypto = require('crypto');
+const { upsertZohoLead } = require('../zoho/client');
 
 function verifySignature(orderId, paymentId, signature, secret) {
   if (!orderId || !paymentId || !signature || !secret) return false;
@@ -39,10 +38,20 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ verified: false, error: 'Invalid payment signature.' });
     }
 
+    const zohoResult = await upsertZohoLead({
+      ...body,
+      orderId: razorpay_order_id,
+      paymentId: razorpay_payment_id,
+      eventType: 'payment_verified',
+      leadSource: body.utm_source ? `200hr Online TTC - Enrolled (${body.utm_source})` : '200hr Online TTC - Enrolled',
+      leadStatus: 'Enrolled - Paid'
+    }).catch(err => ({ synced: false, error: err.message }));
+
     return res.status(200).json({
       verified: true,
       orderId: razorpay_order_id,
-      paymentId: razorpay_payment_id
+      paymentId: razorpay_payment_id,
+      zoho: zohoResult
     });
   } catch (err) {
     return res.status(500).json({ verified: false, error: 'Signature verification failed.' });

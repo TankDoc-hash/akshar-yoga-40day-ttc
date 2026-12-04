@@ -511,6 +511,20 @@
         phone: data.callbackPhone
       });
 
+      // Sync callback request to Zoho CRM (non-blocking)
+      fetch('/api/leads/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          eventType: 'callback_requested',
+          fullName: data.callbackName,
+          phone: data.callbackPhone,
+          callbackTime: data.callbackTime,
+          ...getPersistedUTMs()
+        })
+      }).catch(() => {});
+
       const message = encodeURIComponent(
         `Namaste Akshar Yoga Kendraa Admissions, I requested a callback regarding the 200-Hour International Online Yoga Teachers' Training Programme. My name is ${data.callbackName || ''}, and my preferred time is ${data.callbackTime || 'Afternoon'}.`
       );

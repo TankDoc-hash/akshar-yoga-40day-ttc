@@ -1,13 +1,12 @@
 /**
  * POST /api/razorpay/create-order
- * Server-side authoritative Razorpay Order creation.
- * Environment Variables required:
- *   - RAZORPAY_KEY_ID
- *   - RAZORPAY_KEY_SECRET
+ * Server-side authoritative Razorpay Order creation + Zoho CRM Checkout Initiated sync.
  */
 
+const { upsertZohoLead } = require('../zoho/client');
+
 const AUTHORITATIVE_PRICES = {
-  'standard-india': { currency: 'INR', amountMinor: 4130000, label: 'Standard Online Programme (India incl. 18% GST)' }, // ₹35,000 + 18% GST = ₹41,300
+  'standard-india': { currency: 'INR', amountMinor: 4130000, label: 'Standard Online Programme (India incl. 18% GST)' },
   'standard-intl': { currency: 'USD', amountMinor: 49700, label: 'Standard International Programme' },
   'advanced': { currency: 'USD', amountMinor: 99700, label: 'Advanced Online Programme' },
   'exclusive': { currency: 'USD', amountMinor: 199700, label: 'Exclusive 1-on-1 Programme' }
@@ -63,6 +62,16 @@ module.exports = async function handler(req, res) {
     if (!rzpRes.ok) {
       return res.status(rzpRes.status).json({ error: data.error?.description || 'Failed to create Razorpay order.' });
     }
+
+    // Non-blocking sync to Zoho CRM as Checkout Initiated
+    await upsertZohoLead({
+      ...body,
+      orderId: data.id,
+      planName: plan.label,
+      eventType: 'checkout_initiated',
+      leadSource: body.utm_source ? `200hr Online TTC - Checkout (${body.utm_source})` : '200hr Online TTC - Checkout',
+      leadStatus: 'Checkout Initiated'
+    }).catch(err => console.warn('[Zoho Checkout Initiated Sync Warn]', err.message));
 
     return res.status(200).json({
       id: data.id,

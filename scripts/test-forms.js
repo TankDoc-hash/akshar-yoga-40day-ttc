@@ -94,9 +94,14 @@ assert(webinarJs.includes('now.getDate() + 1') && webinarJs.includes('parsedDate
 assert(checkoutJs.includes("rzp.on('payment.failed'") && checkoutJs.includes('ondismiss'), 'Checkout handles payment.failed and modal.ondismiss');
 assert(checkoutJs.includes('shouldUseRedirectFallback') && checkoutJs.includes('callback_url'), 'Checkout implements redirect callback_url fallback for in-app browsers');
 assert(checkoutJs.includes('verifyServerSignature'), 'Checkout verifies HMAC signature on backend');
-['api/razorpay/create-order.js', 'api/razorpay/verify-payment.js', 'api/razorpay/callback.js', 'api/razorpay/webhook.js'].forEach(apiFile => {
-  assert(fs.existsSync(apiFile), `Razorpay backend endpoint exists: ${apiFile}`);
+['api/razorpay/create-order.js', 'api/razorpay/verify-payment.js', 'api/razorpay/callback.js', 'api/razorpay/webhook.js', 'api/zoho/client.js', 'api/leads/submit.js'].forEach(apiFile => {
+  assert(fs.existsSync(apiFile), `Backend endpoint/client exists: ${apiFile}`);
 });
+assert(webinarJs.includes('/api/leads/submit') && appJsCheck(), 'Webinar & callback forms sync to /api/leads/submit');
+
+function appJsCheck() {
+  return js.includes('/api/leads/submit') && checkoutJs.includes('/api/leads/submit');
+}
 
 // 10. Zero Legacy Offline Terms
 ['40-Day', '40 Days', 'Purantha', 'CSE Residences', 'residential', '₹1.75', '₹3.5', '₹5 Lakh'].forEach(term => {

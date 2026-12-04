@@ -318,6 +318,17 @@
           source_plan: sourcePlan
         });
 
+        // Sync booking lead to Zoho CRM (non-blocking)
+        fetch('/api/leads/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
+          body: JSON.stringify({
+            ...bookingRecord,
+            eventType: 'webinar_booked'
+          })
+        }).catch(() => {});
+
         // Populate Confirmation Screen
         document.getElementById('webinar-form-container').style.display = 'none';
         document.getElementById('webinar-success-view').style.display = 'block';

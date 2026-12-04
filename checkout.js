@@ -140,6 +140,20 @@
     console.log(`[Analytics Event: ${eventName}]`, payload);
   }
 
+  function syncCheckoutLeadToZoho(eventType, extra = {}) {
+    if (!lastOrderContext) return;
+    fetch('/api/leads/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({
+        ...lastOrderContext,
+        ...extra,
+        eventType
+      })
+    }).catch(() => {});
+  }
+
   function validateEmail(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   }
@@ -362,6 +376,7 @@
 
       // --- DEMO SIMULATION MODE (before live Razorpay keys are enabled) ---
       if (!RAZORPAY_CONFIG.enabled) {
+        syncCheckoutLeadToZoho('checkout_initiated');
         setTimeout(() => {
           const randHex = () => Math.random().toString(36).substring(2, 10).toUpperCase();
           const demoOrderId = (reuseOrderPayload && reuseOrderPayload.id) || `order_demo_${randHex()}`;
@@ -444,6 +459,7 @@
               resetPayButton();
               if (dismissedNotice) dismissedNotice.style.display = 'block';
               trackEvent('checkout_modal_dismissed', { order_id: orderJson.id, plan: orderContext.planKey });
+              syncCheckoutLeadToZoho('checkout_dismissed', { orderId: orderJson.id });
             }
           }
         };
@@ -492,9 +508,8 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            ...rzpResponse,
-            planKey: orderContext.planKey,
-            email: orderContext.email
+            ...orderContext,
+            ...rzpResponse
           })
         });
         const verifyJson = await verifyRes.json();
@@ -516,6 +531,12 @@
         step: failureInfo.step,
         plan: orderContext.planKey
       });
+      syncCheckoutLeadToZoho('checkout_failed', {
+        orderId: failureInfo.orderId,
+        paymentId: failureInfo.paymentId,
+        errorCode: failureInfo.code,
+        errorDescription: failureInfo.description
+      });
 
       document.getElementById('failed-reason-text').textContent =
         `${failureInfo.description} If any amount was debited, your bank/Razorpay reverses uncaptured charges automatically within 5–7 business days.`;
@@ -534,6 +555,7 @@
     function showPendingVerification(orderContext, orderId, paymentId, rawResponse) {
       lastVerificationPayload = rawResponse;
       trackEvent('checkout_verification_pending', { order_id: orderId, payment_id: paymentId });
+      syncCheckoutLeadToZoho('checkout_pending', { orderId, paymentId });
 
       document.getElementById('pending-order-id').textContent = orderId || 'N/A';
       document.getElementById('pending-payment-id').textContent = paymentId || 'N/A';
