@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Enrol Now — 15th Jan Batch | Akshar Yoga 200hr Online Yoga Teacher Training Checkout</title>
-  <meta name="description" content="Complete enrolment for Akshar Yoga Kendraa's 15th January 200hr online yoga teacher training program. Razorpay-ready checkout for India and International candidates.">
+  <title>Enrol Now — 15th Jan Batch | Akshar Yoga Kendraa 200hr Online Yoga Teacher Training Checkout</title>
+  <meta name="description" content="Complete enrolment for Akshar Yoga Kendraa's 15th January 200hr online yoga teacher training program. Razorpay-ready checkout with retry, callback redirect, and fallback support.">
   <meta name="robots" content="noindex, follow">
   <link rel="icon" type="image/png" href="images/akshar_yoga_logo.png">
 
@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap"></noscript>
-  <link rel="stylesheet" href="styles.css?v=6.2">
+  <link rel="stylesheet" href="styles.css?v=6.3">
 </head>
 <body>
 
@@ -46,7 +46,7 @@
       <span class="kicker kicker-light">Step Into Your 8-Week Journey</span>
       <h1 class="section-title">Complete Your Online TTC Enrolment</h1>
       <p class="subpage-hero-desc">
-        Confirm your selected programme tier, share your onboarding details, and proceed through our Razorpay-ready payment gateway to reserve your cohort seat.
+        Confirm your selected programme tier, share your onboarding details, and pay securely via Razorpay (with automatic retry, callback redirect, and manual assistance fallbacks).
       </p>
     </div>
   </section>
@@ -56,13 +56,13 @@
     <div class="container">
       <div class="subpage-grid">
 
-        <!-- Left Column: Candidate Details & Dummy Razorpay Gateway -->
+        <!-- Left Column: Candidate Details & Razorpay Gateway + Fallbacks -->
         <div class="subpage-card">
           <div id="checkout-form-container">
             <span class="kicker">Step 1 of 2 • Your Details</span>
             <h2>Candidate &amp; Payment Details</h2>
             <p class="subpage-card-lead">
-              Your 12-month learning portal credentials and live Zoom/batch schedule will be sent to this email and WhatsApp number.
+              Your 12-month learning portal credentials and live batch schedule for <strong>15th January</strong> will be sent to this email and WhatsApp number.
             </p>
 
             <!-- Plan Quick Switcher -->
@@ -89,6 +89,11 @@
             </div>
 
             <div id="checkout-error-box" class="inline-error-box" role="alert"></div>
+
+            <!-- Modal Dismissed Notice (Non-blocking Recovery) -->
+            <div id="checkout-dismissed-notice" class="gateway-demo-banner" style="display: none; background-color: #FFFBF0; border-color: #D97706;">
+              <strong>Payment Window Closed:</strong> No amount was deducted. You can retry with the same details below, switch your payment method, or <a href="https://wa.me/918971700394" target="_blank" rel="noopener" style="text-decoration: underline;">message admissions on WhatsApp</a> for a direct payment link.
+            </div>
 
             <form id="checkout-form" novalidate>
               <div class="form-group">
@@ -149,12 +154,17 @@
                 </select>
               </div>
 
-              <!-- Dummy Payment Gateway Preview (Razorpay API Ready) -->
+              <!-- Payment Gateway Section (Razorpay API + Fallback Ready) -->
               <div style="margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--color-border-subtle);">
                 <span class="kicker">Step 2 of 2 • Payment Gateway (Razorpay Ready)</span>
 
-                <div class="gateway-demo-banner">
-                  <strong>Demo Payment Gateway Mode:</strong> Live Razorpay API checkout will be connected here. You can test the complete payment flow below safely — <strong>no real card or UPI charge will be made</strong>.
+                <div id="gateway-demo-banner" class="gateway-demo-banner">
+                  <strong>Demo Gateway Mode Active:</strong> Live Razorpay keys are not yet turned on, so no real charge occurs. Test both success and failure/fallback flows safely below.
+                  <div class="demo-outcome-bar" id="demo-outcome-controls">
+                    <button type="button" class="demo-outcome-btn" data-demo-mode="success" style="border-color: #235A43; color: #235A43;">✓ Test Success</button>
+                    <button type="button" class="demo-outcome-btn" data-demo-mode="failed">✕ Test Payment Failure</button>
+                    <button type="button" class="demo-outcome-btn" data-demo-mode="pending">⚠ Test Network Timeout</button>
+                  </div>
                 </div>
 
                 <label class="form-label">Preferred Razorpay Payment Method</label>
@@ -164,6 +174,10 @@
                   <button type="button" class="pm-tab" data-pm="UPI / QR (Razorpay)">UPI / QR</button>
                   <button type="button" class="pm-tab" data-pm="Netbanking / Wallet">Netbanking</button>
                 </div>
+
+                <p class="checkout-policy-note">
+                  By proceeding to payment, you agree to our <a href="terms.html">Terms &amp; Conditions</a>, <a href="privacy.html">Privacy Policy</a>, and <a href="refund-policy.html">Refund &amp; Cancellation Policy</a>.
+                </p>
 
                 <button type="submit" id="checkout-pay-btn" class="btn btn-primary form-btn-submit">
                   <span id="checkout-pay-btn-label">Proceed to Pay (Demo Razorpay Gateway)</span>
@@ -175,32 +189,32 @@
 
                 <div class="razorpay-trust-strip">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                  <span>256-Bit SSL Encrypted • Razorpay API Integration Architecture</span>
+                  <span>256-Bit SSL Encrypted • Orders API + HMAC Verification + Webhook &amp; Redirect Fallbacks</span>
                 </div>
               </div>
             </form>
           </div>
 
-          <!-- Demo Payment Success / Enrolment Receipt -->
+          <!-- STATE A: Payment Success / Enrolment Receipt -->
           <div id="checkout-success-view" class="modal-success-state" style="display: none;">
             <div class="success-icon-wrap">
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
             </div>
-            <span class="kicker">Demo Payment Completed</span>
+            <span class="kicker" id="receipt-mode-badge">Payment Confirmed</span>
             <h3 class="serif">Welcome to Akshar Yoga Kendraa, <span id="receipt-name">Student</span>.</h3>
-            <p style="margin-bottom: 16px;">
-              Your simulated Razorpay enrolment transaction succeeded. Once live Razorpay keys are enabled, this step triggers instant invoicing &amp; portal onboarding.
+            <p id="receipt-subtitle" style="margin-bottom: 16px;">
+              Your enrolment for the 15th January 200-Hour International Online Yoga Teacher Training Program is confirmed.
             </p>
 
             <div class="booking-receipt-box">
               <div class="booking-receipt-row">
-                <span>Demo Order ID</span>
+                <span>Order ID</span>
                 <span id="receipt-order-id">order_demo_0000</span>
               </div>
               <div class="booking-receipt-row">
-                <span>Demo Payment ID</span>
+                <span>Payment ID</span>
                 <span id="receipt-payment-id">pay_demo_0000</span>
               </div>
               <div class="booking-receipt-row">
@@ -208,7 +222,7 @@
                 <span id="receipt-plan">—</span>
               </div>
               <div class="booking-receipt-row">
-                <span>Amount (Base + Est. Tax)</span>
+                <span>Amount</span>
                 <span id="receipt-amount">—</span>
               </div>
               <div class="booking-receipt-row">
@@ -228,6 +242,102 @@
               <a href="index.html" class="btn btn-secondary" style="width: 100%;">
                 <span>Return to Programme Page</span>
               </a>
+            </div>
+          </div>
+
+          <!-- STATE B: Payment Failed + Retry & Fallback Recovery -->
+          <div id="checkout-failed-view" class="gateway-status-card gateway-status-failed" style="display: none;">
+            <div class="failure-icon-wrap">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+              </svg>
+            </div>
+            <span class="kicker" style="color: #B91C1C;">Payment Could Not Be Completed</span>
+            <h3 class="serif" style="font-size: 1.7rem; color: var(--color-espresso); margin-bottom: 8px;">Don&rsquo;t Worry — Your Details Are Saved</h3>
+            <p id="failed-reason-text" style="font-size: 0.92rem; color: var(--color-body); line-height: 1.6; margin-bottom: 16px;">
+              Your bank or card issuer declined or timed out the payment request. If any amount was debited, it will be automatically reversed within 5–7 business days.
+            </p>
+
+            <div class="booking-receipt-box">
+              <div class="booking-receipt-row">
+                <span>Order Reference</span>
+                <span id="failed-order-id">—</span>
+              </div>
+              <div class="booking-receipt-row">
+                <span>Failure Code / Step</span>
+                <span id="failed-error-code">—</span>
+              </div>
+              <div class="booking-receipt-row">
+                <span>Plan</span>
+                <span id="failed-plan-name">—</span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <button type="button" id="btn-retry-same-order" class="btn btn-primary" style="width: 100%;">
+                <span>Retry Payment Immediately →</span>
+              </button>
+              <button type="button" id="btn-switch-method" class="btn btn-secondary" style="width: 100%;">
+                <span>Switch Payment Method (Card / UPI / Netbanking)</span>
+              </button>
+            </div>
+
+            <div class="fallback-options-box">
+              <h4>Alternative Fallback Payment Options</h4>
+              <p style="font-size: 0.84rem; color: var(--color-body); line-height: 1.55; margin-bottom: 12px;">
+                If your bank is blocking international 3DS cards or in-app browser popups, use an instant fallback below — our admissions desk will lock your 15th January seat immediately:
+              </p>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <a id="failed-whatsapp-fallback" href="https://wa.me/918971700394" class="btn btn-whatsapp" target="_blank" rel="noopener" style="width: 100%;">
+                  <span>Get Direct Payment Link on WhatsApp →</span>
+                </a>
+                <a href="tel:+918971700394" class="btn btn-secondary" style="width: 100%;">
+                  <span>Call Billing Desk: +91 89717 00394</span>
+                </a>
+              </div>
+              <div class="fallback-bank-card">
+                <strong>Direct Support &amp; Duplicate Debit Protection:</strong> Quote Order ID <strong id="failed-order-inline">—</strong> via email (<a href="mailto:info@aksharyoga.com" style="text-decoration: underline;">info@aksharyoga.com</a>) or WhatsApp for a Razorpay Payment Link or NEFT/SWIFT wire instructions.
+              </div>
+            </div>
+          </div>
+
+          <!-- STATE C: Network Drop / Pending Verification Fallback -->
+          <div id="checkout-pending-view" class="gateway-status-card gateway-status-pending" style="display: none;">
+            <div class="pending-icon-wrap">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <span class="kicker" style="color: #92400E;">Verifying Payment Status</span>
+            <h3 class="serif" style="font-size: 1.7rem; color: var(--color-espresso); margin-bottom: 8px;">Connection Interrupted During Confirmation</h3>
+            <p style="font-size: 0.9rem; color: var(--color-body); line-height: 1.6; margin-bottom: 16px;">
+              Your payment may have already succeeded on Razorpay. Do not pay twice yet — click <strong>Re-Verify Payment Status</strong> below or message our team with your Order ID. Razorpay webhooks automatically reconcile completed payments.
+            </p>
+
+            <div class="booking-receipt-box">
+              <div class="booking-receipt-row">
+                <span>Order ID</span>
+                <span id="pending-order-id">—</span>
+              </div>
+              <div class="booking-receipt-row">
+                <span>Payment ID</span>
+                <span id="pending-payment-id">—</span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <button type="button" id="btn-reverify-payment" class="btn btn-primary" style="width: 100%;">
+                <span>Re-Verify Payment Status</span>
+              </button>
+              <a id="pending-whatsapp-fallback" href="https://wa.me/918971700394" class="btn btn-whatsapp" target="_blank" rel="noopener" style="width: 100%;">
+                <span>Confirm Status With Admissions on WhatsApp →</span>
+              </a>
+              <button type="button" id="btn-pending-back" class="btn btn-secondary" style="width: 100%;">
+                <span>Return to Checkout Form</span>
+              </button>
             </div>
           </div>
         </div>
@@ -283,12 +393,18 @@
   <footer class="site-footer">
     <div class="container">
       <div class="footer-bottom" style="padding-top: 0;">
-        <p>&copy; 2026 Akshar Yoga Kendraa. All rights reserved.</p>
-        <p>200-Hour International Online Yoga Teachers' Training Programme.</p>
+        <p>&copy; 2026 Akshar Yoga Kendraa Private Limited. All rights reserved.</p>
+        <p>
+          <a href="index.html">Home</a> &bull;
+          <a href="contact.html">Contact Us</a> &bull;
+          <a href="terms.html">Terms &amp; Conditions</a> &bull;
+          <a href="privacy.html">Privacy Policy</a> &bull;
+          <a href="refund-policy.html">Refund Policy</a>
+        </p>
       </div>
     </div>
   </footer>
 
-  <script src="checkout.js?v=1.1" defer></script>
+  <script src="checkout.js?v=2.0" defer></script>
 </body>
 </html>

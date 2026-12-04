@@ -2086,7 +2086,13 @@ button {
 
 @media (min-width: 768px) {
   .footer-top {
-    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 992px) {
+  .footer-top {
+    grid-template-columns: 1.6fr 1fr 1fr 1fr;
   }
 }
 
@@ -4355,6 +4361,112 @@ button {
     font-size: 0.68rem;
     letter-spacing: 0.08em;
   }
+}
+
+/* Gateway Failure, Dismissal & Fallback Recovery Panels */
+.gateway-status-card {
+  border-radius: var(--radius-sm);
+  padding: 24px 22px;
+  text-align: center;
+}
+
+.gateway-status-failed {
+  background-color: #FFF8F7;
+  border: 1px solid #F5C2C0;
+}
+
+.gateway-status-pending {
+  background-color: #FFFBF0;
+  border: 1px solid #E8D29B;
+}
+
+.failure-icon-wrap {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background-color: #FDE8E8;
+  color: #B91C1C;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+
+.pending-icon-wrap {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background-color: #FEF3C7;
+  color: #92400E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+
+.fallback-options-box {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border-subtle);
+  text-align: left;
+}
+
+.fallback-options-box h4 {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-taupe);
+  margin-bottom: 10px;
+}
+
+.fallback-bank-card {
+  background-color: var(--color-ivory);
+  border: 1px dashed var(--color-taupe);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-size: 0.82rem;
+  color: var(--color-body);
+  line-height: 1.55;
+  margin-top: 12px;
+}
+
+.demo-outcome-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.demo-outcome-btn {
+  flex: 1;
+  min-width: 120px;
+  padding: 8px 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  color: var(--color-espresso);
+  transition: var(--transition);
+}
+
+.demo-outcome-btn:hover {
+  border-color: var(--color-taupe);
+  background-color: var(--color-sand);
+}
+
+.checkout-policy-note {
+  font-size: 0.78rem;
+  color: var(--color-muted);
+  line-height: 1.55;
+  margin: 14px 0 16px;
+}
+
+.checkout-policy-note a {
+  color: var(--color-espresso);
+  text-decoration: underline;
+  font-weight: 500;
 }
 
 /* ==========================================================================

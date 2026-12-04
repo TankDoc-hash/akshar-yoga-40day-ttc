@@ -1,25 +1,32 @@
 /**
- * AKSHAR YOGA KENDRAA — RAZORPAY-READY DUMMY PAYMENT GATEWAY CONTROLLER
- * Clean adapter ready for live Razorpay API integration (Orders API + Checkout.js).
+ * AKSHAR YOGA KENDRAA — PRODUCTION-GRADE RAZORPAY GATEWAY + FALLBACK CONTROLLER
+ * Supports:
+ * - Server-side Orders API (/api/razorpay/create-order)
+ * - Dynamic Razorpay Checkout.js loading with fallback detection
+ * - Automatic redirect / callback_url mode for Meta/Instagram/WebView in-app browsers
+ * - Backend HMAC-SHA256 signature verification (/api/razorpay/verify-payment)
+ * - payment.failed listener, modal.ondismiss recovery, same-order retry, & pending verification recovery
+ * - Safe Demo Mode simulation for success, payment failure, and network timeout
  */
 
 (function () {
   'use strict';
 
   const WHATSAPP_NUMBER = '918971700394';
+  const RAZORPAY_SCRIPT_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
 
   /**
-   * RAZORPAY INTEGRATION CONFIG
-   * To go live later:
-   * 1. Include <script src="https://checkout.razorpay.com/v1/checkout.js"></script> in checkout.html
-   * 2. Set enabled: true and populate your public Razorpay keyId
-   * 3. Point createOrderEndpoint & verifyPaymentEndpoint to your backend API
+   * RAZORPAY LIVE INTEGRATION CONFIG
+   * Set enabled: true and populate your public Razorpay Key ID (rzp_live_... or rzp_test_...)
+   * once you configure RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, and RAZORPAY_WEBHOOK_SECRET
+   * in your hosting environment variables (e.g. Vercel).
    */
   const RAZORPAY_CONFIG = {
     enabled: false,
     keyId: 'rzp_live_REPLACE_WITH_YOUR_KEY',
     createOrderEndpoint: '/api/razorpay/create-order',
     verifyPaymentEndpoint: '/api/razorpay/verify-payment',
+    callbackUrl: '/api/razorpay/callback',
     merchantName: 'Akshar Yoga Kendraa',
     themeColor: '#7D7358'
   };
@@ -30,7 +37,7 @@
       name: 'Standard Online Programme (India)',
       tagline: 'Complete 8-Week, 200-Hour Online Yoga TTC — India Residents',
       currency: 'INR',
-      amountMinor: 3500000, // paise (₹35,000)
+      amountMinor: 3500000, // ₹35,000 in paise (server recalculates taxes authoritatively)
       baseDisplay: '₹35,000',
       taxLabel: 'Applicable Taxes (GST 18% Est.)',
       taxDisplay: '₹6,300 (18% GST)',
@@ -50,7 +57,7 @@
       name: 'Standard International Programme',
       tagline: 'Complete 8-Week, 200-Hour Online Yoga TTC — International Markets',
       currency: 'USD',
-      amountMinor: 49700, // cents (USD 497)
+      amountMinor: 49700, // USD 497 in cents
       baseDisplay: 'USD 497',
       taxLabel: 'Applicable Taxes',
       taxDisplay: 'As applicable by region',
@@ -70,7 +77,7 @@
       name: 'Advanced Online Programme',
       tagline: '200-Hour Standard TTC + Additional Masterclasses & Group Mentoring',
       currency: 'USD',
-      amountMinor: 99700, // cents (USD 997)
+      amountMinor: 99700,
       baseDisplay: 'USD 997',
       taxLabel: 'Applicable Taxes',
       taxDisplay: 'As applicable by region',
@@ -90,7 +97,7 @@
       name: 'Exclusive 1-on-1 Programme',
       tagline: '200-Hour Advanced TTC + Personalised Mentoring & Career Guidance',
       currency: 'USD',
-      amountMinor: 199700, // cents (USD 1,997)
+      amountMinor: 199700,
       baseDisplay: 'USD 1,997',
       taxLabel: 'Applicable Taxes',
       taxDisplay: 'As applicable by region',
@@ -108,6 +115,10 @@
   };
 
   window.dataLayer = window.dataLayer || [];
+  let demoSimulationMode = 'success';
+  let lastOrderContext = null;
+  let lastOrderPayload = null;
+  let lastVerificationPayload = null;
 
   function getPersistedUTMs() {
     try {
@@ -133,6 +144,61 @@
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   }
 
+  // Detect Meta / Instagram / restricted WebViews where Razorpay modal popups can be blocked
+  function shouldUseRedirectFallback() {
+    const ua = navigator.userAgent || '';
+    return /FBAN|FBAV|Instagram|Line\/|MicroMessenger/i.test(ua);
+  }
+
+  function loadRazorpayScript() {
+    return new Promise((resolve, reject) => {
+      if (typeof window.Razorpay === 'function') {
+        resolve(window.Razorpay);
+        return;
+      }
+      const existing = document.querySelector(`script[src="${RAZORPAY_SCRIPT_SRC}"]`);
+      if (existing) {
+        existing.addEventListener('load', () => resolve(window.Razorpay));
+        existing.addEventListener('error', () => reject(new Error('Razorpay Checkout script blocked or unreachable.')));
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = RAZORPAY_SCRIPT_SRC;
+      script.async = true;
+      script.onload = () => {
+        if (typeof window.Razorpay === 'function') {
+          resolve(window.Razorpay);
+        } else {
+          reject(new Error('Razorpay object did not initialize.'));
+        }
+      };
+      script.onerror = () => reject(new Error('Unable to load Razorpay Checkout (network or ad-blocker restriction).'));
+      document.head.appendChild(script);
+    });
+  }
+
+  function savePendingOrderState(orderContext, orderId, paymentId) {
+    try {
+      sessionStorage.setItem('ay_active_checkout', JSON.stringify({
+        orderContext,
+        orderId,
+        paymentId: paymentId || null,
+        savedAt: new Date().toISOString()
+      }));
+    } catch (e) {
+      // Ignore storage errors
+    }
+  }
+
+  function loadPendingOrderState() {
+    try {
+      const raw = sessionStorage.getItem('ay_active_checkout');
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     const urlParams = new URLSearchParams(window.location.search);
     const initialPlanKey = PLANS[urlParams.get('plan')] ? urlParams.get('plan') : 'standard-intl';
@@ -143,7 +209,38 @@
     const pmInput = document.getElementById('checkout-pm-value');
     const form = document.getElementById('checkout-form');
     const errorBox = document.getElementById('checkout-error-box');
+    const dismissedNotice = document.getElementById('checkout-dismissed-notice');
     const countrySelect = document.getElementById('checkout-country');
+
+    const formContainer = document.getElementById('checkout-form-container');
+    const successView = document.getElementById('checkout-success-view');
+    const failedView = document.getElementById('checkout-failed-view');
+    const pendingView = document.getElementById('checkout-pending-view');
+
+    // Hide demo controls automatically if live Razorpay mode is enabled
+    if (RAZORPAY_CONFIG.enabled) {
+      const demoBanner = document.getElementById('gateway-demo-banner');
+      if (demoBanner) demoBanner.style.display = 'none';
+    }
+
+    function showView(viewName) {
+      formContainer.style.display = viewName === 'form' ? 'block' : 'none';
+      successView.style.display = viewName === 'success' ? 'block' : 'none';
+      failedView.style.display = viewName === 'failed' ? 'block' : 'none';
+      pendingView.style.display = viewName === 'pending' ? 'block' : 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetPayButton() {
+      const payBtn = document.getElementById('checkout-pay-btn');
+      const payBtnLabel = document.getElementById('checkout-pay-btn-label');
+      if (payBtn) payBtn.disabled = false;
+      if (payBtnLabel) {
+        payBtnLabel.textContent = RAZORPAY_CONFIG.enabled
+          ? `Pay ${currentPlan.baseDisplay} Securely via Razorpay`
+          : `Pay ${currentPlan.baseDisplay} (Demo Razorpay Gateway)`;
+      }
+    }
 
     function renderPlan(planKey, updateCountry = false) {
       if (!PLANS[planKey]) return;
@@ -159,7 +256,7 @@
       document.getElementById('summary-tax-label').textContent = currentPlan.taxLabel;
       document.getElementById('summary-tax-value').textContent = currentPlan.taxDisplay;
       document.getElementById('summary-total').textContent = currentPlan.totalDisplay;
-      document.getElementById('checkout-pay-btn-label').textContent = `Pay ${currentPlan.baseDisplay} (Demo Razorpay Gateway)`;
+      resetPayButton();
 
       const listEl = document.getElementById('summary-inclusions');
       if (listEl) {
@@ -192,8 +289,51 @@
       });
     });
 
+    // Demo outcome simulator buttons
+    document.querySelectorAll('[data-demo-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        demoSimulationMode = btn.getAttribute('data-demo-mode') || 'success';
+        document.querySelectorAll('[data-demo-mode]').forEach(b => {
+          b.style.backgroundColor = '';
+          b.style.fontWeight = '600';
+        });
+        btn.style.backgroundColor = 'var(--color-sand)';
+      });
+    });
+
     renderPlan(initialPlanKey, true);
-    trackEvent('begin_checkout', { plan: initialPlanKey, currency: currentPlan.currency });
+
+    // Handle redirect callback return (callback_url POST -> redirect back to checkout.html?status=...)
+    const callbackStatus = urlParams.get('status');
+    const savedState = loadPendingOrderState();
+    if (callbackStatus === 'success' && urlParams.get('order_id') && urlParams.get('payment_id')) {
+      const ctx = savedState && savedState.orderContext ? savedState.orderContext : {
+        planKey: initialPlanKey,
+        planName: currentPlan.name,
+        currency: currentPlan.currency,
+        totalDisplay: currentPlan.totalDisplay,
+        fullName: urlParams.get('name') || 'Student',
+        preferredBatch: '15th January Cohort',
+        paymentMethod: 'Razorpay Redirect'
+      };
+      completeOrderReceipt(ctx, urlParams.get('order_id'), urlParams.get('payment_id'));
+    } else if (callbackStatus === 'failed') {
+      const ctx = savedState && savedState.orderContext ? savedState.orderContext : {
+        planKey: initialPlanKey,
+        planName: currentPlan.name,
+        currency: currentPlan.currency,
+        totalDisplay: currentPlan.totalDisplay,
+        fullName: 'Applicant'
+      };
+      showPaymentFailure(ctx, {
+        orderId: urlParams.get('order_id') || 'N/A',
+        code: urlParams.get('code') || 'PAYMENT_FAILED',
+        step: 'redirect_callback',
+        description: urlParams.get('reason') || 'The payment gateway could not complete your transaction.'
+      });
+    } else {
+      trackEvent('begin_checkout', { plan: initialPlanKey, currency: currentPlan.currency });
+    }
 
     function showError(msg, focusEl) {
       if (errorBox) {
@@ -206,29 +346,77 @@
 
     function hideError() {
       if (errorBox) errorBox.style.display = 'none';
+      if (dismissedNotice) dismissedNotice.style.display = 'none';
     }
 
     /**
-     * Future-ready Razorpay launcher + Demo simulator
+     * Create server-side Razorpay Order + launch Checkout.js with full error & fallback hooks
      */
-    async function launchRazorpayOrDummyCheckout(orderContext) {
+    async function initiateGatewayPayment(orderContext, reuseOrderPayload = null) {
+      lastOrderContext = orderContext;
       const payBtn = document.getElementById('checkout-pay-btn');
       const payBtnLabel = document.getElementById('checkout-pay-btn-label');
 
       if (payBtn) payBtn.disabled = true;
       if (payBtnLabel) payBtnLabel.textContent = 'Connecting to Payment Gateway...';
 
-      if (RAZORPAY_CONFIG.enabled && typeof window.Razorpay === 'function') {
-        // Live Razorpay Integration Flow (for when backend APIs are connected)
-        const orderRes = await fetch(RAZORPAY_CONFIG.createOrderEndpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(orderContext)
-        });
-        const orderJson = await orderRes.json();
+      // --- DEMO SIMULATION MODE (before live Razorpay keys are enabled) ---
+      if (!RAZORPAY_CONFIG.enabled) {
+        setTimeout(() => {
+          const randHex = () => Math.random().toString(36).substring(2, 10).toUpperCase();
+          const demoOrderId = (reuseOrderPayload && reuseOrderPayload.id) || `order_demo_${randHex()}`;
+          const demoPaymentId = `pay_demo_${randHex()}`;
+
+          if (demoSimulationMode === 'failed') {
+            lastOrderPayload = { id: demoOrderId, amount: orderContext.amountMinor, currency: orderContext.currency };
+            showPaymentFailure(orderContext, {
+              orderId: demoOrderId,
+              paymentId: demoPaymentId,
+              code: 'GATEWAY_ERROR / BANK_DECLINED',
+              step: 'payment_authentication',
+              description: 'Simulated failure: Your issuing bank declined or timed out the 3DS OTP verification.'
+            });
+            return;
+          }
+
+          if (demoSimulationMode === 'pending') {
+            lastOrderPayload = { id: demoOrderId, amount: orderContext.amountMinor, currency: orderContext.currency };
+            showPendingVerification(orderContext, demoOrderId, demoPaymentId, {
+              razorpay_order_id: demoOrderId,
+              razorpay_payment_id: demoPaymentId,
+              razorpay_signature: 'demo_sig'
+            });
+            return;
+          }
+
+          completeOrderReceipt(orderContext, demoOrderId, demoPaymentId);
+        }, 700);
+        return;
+      }
+
+      // --- LIVE RAZORPAY INTEGRATION FLOW ---
+      try {
+        let orderJson = reuseOrderPayload;
+        if (!orderJson) {
+          const orderRes = await fetch(RAZORPAY_CONFIG.createOrderEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(orderContext)
+          });
+          if (!orderRes.ok) {
+            const errBody = await orderRes.json().catch(() => ({}));
+            throw new Error(errBody.error || 'Could not initialize Razorpay order on server.');
+          }
+          orderJson = await orderRes.json();
+        }
+        lastOrderPayload = orderJson;
+        savePendingOrderState(orderContext, orderJson.id, null);
+
+        const RazorpayCtor = await loadRazorpayScript();
+        const useRedirect = shouldUseRedirectFallback();
 
         const rzpOptions = {
-          key: RAZORPAY_CONFIG.keyId,
+          key: orderJson.keyId || RAZORPAY_CONFIG.keyId,
           amount: orderJson.amount,
           currency: orderJson.currency,
           name: RAZORPAY_CONFIG.merchantName,
@@ -242,27 +430,119 @@
           notes: {
             plan: orderContext.planKey,
             preferred_batch: orderContext.preferredBatch,
-            country: orderContext.country
+            country: orderContext.country,
+            batch_start: '15th January'
           },
           theme: { color: RAZORPAY_CONFIG.themeColor },
-          handler: function (response) {
-            completeOrderReceipt(orderContext, response.razorpay_order_id, response.razorpay_payment_id);
+          retry: {
+            enabled: true,
+            max_count: 3
+          },
+          modal: {
+            confirm_close: true,
+            ondismiss: function () {
+              resetPayButton();
+              if (dismissedNotice) dismissedNotice.style.display = 'block';
+              trackEvent('checkout_modal_dismissed', { order_id: orderJson.id, plan: orderContext.planKey });
+            }
           }
         };
 
-        const rzp = new window.Razorpay(rzpOptions);
-        rzp.open();
-        if (payBtn) payBtn.disabled = false;
-        return;
-      }
+        if (useRedirect) {
+          // Essential fallback for Instagram/Facebook in-app browsers where modals/iframes fail
+          rzpOptions.redirect = true;
+          rzpOptions.callback_url = `${window.location.origin}${RAZORPAY_CONFIG.callbackUrl}`;
+        } else {
+          rzpOptions.handler = function (response) {
+            verifyServerSignature(orderContext, response);
+          };
+        }
 
-      // Simulated Razorpay Demo Payment Flow
-      setTimeout(() => {
-        const randHex = () => Math.random().toString(36).substring(2, 10).toUpperCase();
-        const demoOrderId = `order_demo_${randHex()}`;
-        const demoPaymentId = `pay_demo_${randHex()}`;
-        completeOrderReceipt(orderContext, demoOrderId, demoPaymentId);
-      }, 1000);
+        const rzp = new RazorpayCtor(rzpOptions);
+        rzp.on('payment.failed', function (failureResponse) {
+          const err = failureResponse && failureResponse.error ? failureResponse.error : {};
+          showPaymentFailure(orderContext, {
+            orderId: (err.metadata && err.metadata.order_id) || orderJson.id,
+            paymentId: err.metadata && err.metadata.payment_id,
+            code: err.code || err.reason || 'PAYMENT_FAILED',
+            step: err.step || 'gateway',
+            description: err.description || 'Payment failed at the bank or gateway.'
+          });
+        });
+
+        rzp.open();
+        resetPayButton();
+      } catch (err) {
+        resetPayButton();
+        showPaymentFailure(orderContext, {
+          orderId: (lastOrderPayload && lastOrderPayload.id) || 'UNCREATED',
+          code: 'GATEWAY_UNAVAILABLE',
+          step: 'initialization',
+          description: err.message || 'Payment gateway could not be reached. Please retry or use the WhatsApp payment link fallback.'
+        });
+      }
+    }
+
+    async function verifyServerSignature(orderContext, rzpResponse) {
+      lastVerificationPayload = rzpResponse;
+      savePendingOrderState(orderContext, rzpResponse.razorpay_order_id, rzpResponse.razorpay_payment_id);
+
+      try {
+        const verifyRes = await fetch(RAZORPAY_CONFIG.verifyPaymentEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...rzpResponse,
+            planKey: orderContext.planKey,
+            email: orderContext.email
+          })
+        });
+        const verifyJson = await verifyRes.json();
+        if (!verifyRes.ok || !verifyJson.verified) {
+          throw new Error(verifyJson.error || 'Signature verification returned invalid.');
+        }
+        completeOrderReceipt(orderContext, rzpResponse.razorpay_order_id, rzpResponse.razorpay_payment_id);
+      } catch (err) {
+        // Network dropped or verification delayed — enter pending recovery state rather than losing the payment
+        showPendingVerification(orderContext, rzpResponse.razorpay_order_id, rzpResponse.razorpay_payment_id, rzpResponse);
+      }
+    }
+
+    function showPaymentFailure(orderContext, failureInfo) {
+      resetPayButton();
+      trackEvent('checkout_payment_failed', {
+        order_id: failureInfo.orderId,
+        code: failureInfo.code,
+        step: failureInfo.step,
+        plan: orderContext.planKey
+      });
+
+      document.getElementById('failed-reason-text').textContent =
+        `${failureInfo.description} If any amount was debited, your bank/Razorpay reverses uncaptured charges automatically within 5–7 business days.`;
+      document.getElementById('failed-order-id').textContent = failureInfo.orderId || 'N/A';
+      document.getElementById('failed-order-inline').textContent = failureInfo.orderId || 'N/A';
+      document.getElementById('failed-error-code').textContent = `${failureInfo.code} (${failureInfo.step})`;
+      document.getElementById('failed-plan-name').textContent = `${orderContext.planName} (${orderContext.totalDisplay})`;
+
+      const waFallbackMsg = encodeURIComponent(
+        `Namaste Akshar Yoga Kendraa! My online payment failed/timed out and I need a fallback payment link for the 15th January 200-Hour Online TTC.\nOrder Ref: ${failureInfo.orderId}\nError: ${failureInfo.code}\nPlan: ${orderContext.planName}\nName: ${orderContext.fullName}\nEmail: ${orderContext.email}`
+      );
+      document.getElementById('failed-whatsapp-fallback').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${waFallbackMsg}`;
+      showView('failed');
+    }
+
+    function showPendingVerification(orderContext, orderId, paymentId, rawResponse) {
+      lastVerificationPayload = rawResponse;
+      trackEvent('checkout_verification_pending', { order_id: orderId, payment_id: paymentId });
+
+      document.getElementById('pending-order-id').textContent = orderId || 'N/A';
+      document.getElementById('pending-payment-id').textContent = paymentId || 'N/A';
+
+      const waPendingMsg = encodeURIComponent(
+        `Namaste Akshar Yoga Kendraa! My connection dropped while verifying my payment.\nOrder ID: ${orderId}\nPayment ID: ${paymentId}\nPlan: ${orderContext.planName}\nName: ${orderContext.fullName}\nPlease confirm my enrolment status!`
+      );
+      document.getElementById('pending-whatsapp-fallback').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${waPendingMsg}`;
+      showView('pending');
     }
 
     function completeOrderReceipt(orderContext, orderId, paymentId) {
@@ -278,6 +558,7 @@
         const pastOrders = JSON.parse(localStorage.getItem('ay_checkout_orders') || '[]');
         pastOrders.push(completedOrder);
         localStorage.setItem('ay_checkout_orders', JSON.stringify(pastOrders));
+        sessionStorage.removeItem('ay_active_checkout');
       } catch (err) {
         console.warn('Could not persist checkout order', err);
       }
@@ -290,8 +571,9 @@
         gateway_mode: completedOrder.gatewayMode
       });
 
-      document.getElementById('checkout-form-container').style.display = 'none';
-      document.getElementById('checkout-success-view').style.display = 'block';
+      document.getElementById('receipt-mode-badge').textContent = RAZORPAY_CONFIG.enabled
+        ? 'Payment Verified & Confirmed'
+        : 'Demo Payment Completed';
       document.getElementById('receipt-name').textContent = orderContext.fullName;
       document.getElementById('receipt-order-id').textContent = orderId;
       document.getElementById('receipt-payment-id').textContent = paymentId;
@@ -301,10 +583,59 @@
       document.getElementById('receipt-pm').textContent = orderContext.paymentMethod;
 
       const waMsg = encodeURIComponent(
-        `Namaste Akshar Yoga Kendraa! I have just completed my enrolment checkout for the 200-Hour International Online Yoga TTC.\nOrder ID: ${orderId}\nPlan: ${orderContext.planName} (${orderContext.totalDisplay})\nName: ${orderContext.fullName}\nPreferred Batch: ${orderContext.preferredBatch}\nPlease help me with portal onboarding!`
+        `Namaste Akshar Yoga Kendraa! I have completed my enrolment checkout for the 15th January 200-Hour International Online Yoga TTC.\nOrder ID: ${orderId}\nPayment ID: ${paymentId}\nPlan: ${orderContext.planName} (${orderContext.totalDisplay})\nName: ${orderContext.fullName}\nPreferred Batch: ${orderContext.preferredBatch}\nPlease help me with portal onboarding!`
       );
       document.getElementById('receipt-whatsapp-btn').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${waMsg}`;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showView('success');
+    }
+
+    // Retry / Switch / Re-verify Fallback Buttons
+    const retryBtn = document.getElementById('btn-retry-same-order');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', () => {
+        if (!lastOrderContext) {
+          showView('form');
+          return;
+        }
+        demoSimulationMode = 'success';
+        showView('form');
+        initiateGatewayPayment(lastOrderContext, lastOrderPayload);
+      });
+    }
+
+    const switchBtn = document.getElementById('btn-switch-method');
+    if (switchBtn) {
+      switchBtn.addEventListener('click', () => {
+        demoSimulationMode = 'success';
+        showView('form');
+      });
+    }
+
+    const reverifyBtn = document.getElementById('btn-reverify-payment');
+    if (reverifyBtn) {
+      reverifyBtn.addEventListener('click', () => {
+        if (!lastOrderContext || !lastVerificationPayload) {
+          showView('form');
+          return;
+        }
+        if (!RAZORPAY_CONFIG.enabled) {
+          completeOrderReceipt(
+            lastOrderContext,
+            lastVerificationPayload.razorpay_order_id,
+            lastVerificationPayload.razorpay_payment_id
+          );
+          return;
+        }
+        verifyServerSignature(lastOrderContext, lastVerificationPayload);
+      });
+    }
+
+    const pendingBackBtn = document.getElementById('btn-pending-back');
+    if (pendingBackBtn) {
+      pendingBackBtn.addEventListener('click', () => {
+        resetPayButton();
+        showView('form');
+      });
     }
 
     if (form) {
@@ -352,7 +683,7 @@
           ...getPersistedUTMs()
         };
 
-        launchRazorpayOrDummyCheckout(orderContext);
+        initiateGatewayPayment(orderContext);
       });
     }
   });

@@ -3,12 +3,12 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://aksharyoga.com/online-yoga-ttc</loc>
-    <lastmod>2026-12-02T15:30:00+05:30</lastmod>
+    <lastmod>2026-12-04T15:15:00+05:30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://aksharyoga.com/images/hero_akshar_mountain_meditation_hd.jpg</image:loc>
-      <image:title>Akshar Yoga 200hr Online Yoga Teacher Training Program — Starts 15th January</image:title>
+      <image:title>Akshar Yoga Kendraa 200hr Online Yoga Teacher Training Program — Starts 15th January</image:title>
       <image:caption>Himalayan Siddhaa Akshar meditating in the Himalayas — Akshar Yoga Kendraa 200-Hour Online Yoga Teacher Training</image:caption>
     </image:image>
     <image:image>
@@ -19,8 +19,32 @@
   </url>
   <url>
     <loc>https://aksharyoga.com/online-yoga-ttc/webinar</loc>
-    <lastmod>2026-12-02T15:30:00+05:30</lastmod>
+    <lastmod>2026-12-04T15:15:00+05:30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aksharyoga.com/online-yoga-ttc/contact</loc>
+    <lastmod>2026-12-04T15:15:00+05:30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://aksharyoga.com/online-yoga-ttc/terms</loc>
+    <lastmod>2026-12-04T15:15:00+05:30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://aksharyoga.com/online-yoga-ttc/privacy</loc>
+    <lastmod>2026-12-04T15:15:00+05:30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://aksharyoga.com/online-yoga-ttc/refund-policy</loc>
+    <lastmod>2026-12-04T15:15:00+05:30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
 </urlset>
