@@ -213,9 +213,15 @@
     }
   }
 
+  const LOCKED_PLANS = new Set(['advanced', 'exclusive']);
+
   document.addEventListener('DOMContentLoaded', () => {
     const urlParams = new URLSearchParams(window.location.search);
-    const initialPlanKey = PLANS[urlParams.get('plan')] ? urlParams.get('plan') : 'standard-intl';
+    const requestedPlan = urlParams.get('plan');
+    const initialPlanKey =
+      PLANS[requestedPlan] && !LOCKED_PLANS.has(requestedPlan)
+        ? requestedPlan
+        : 'standard-intl';
 
     let currentPlan = PLANS[initialPlanKey];
     const planButtons = document.querySelectorAll('.plan-chip-btn');
@@ -257,7 +263,7 @@
     }
 
     function renderPlan(planKey, updateCountry = false) {
-      if (!PLANS[planKey]) return;
+      if (!PLANS[planKey] || LOCKED_PLANS.has(planKey)) return;
       currentPlan = PLANS[planKey];
 
       planButtons.forEach(btn => {
@@ -290,6 +296,7 @@
     planButtons.forEach(btn => {
       btn.addEventListener('click', () => {
         const planKey = btn.getAttribute('data-plan');
+        if (btn.disabled || LOCKED_PLANS.has(planKey)) return;
         renderPlan(planKey, false);
         trackEvent('checkout_plan_changed', { plan: planKey });
       });

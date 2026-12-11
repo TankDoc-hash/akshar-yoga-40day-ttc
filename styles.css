@@ -3413,6 +3413,20 @@ button {
   margin-top: auto;
 }
 
+.btn-cta-locked {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--color-sand, #EDE7DC);
+  color: var(--color-taupe, #7D7358);
+  border: 1.5px dashed var(--color-border, #D5CCB9);
+  cursor: not-allowed;
+  opacity: 0.78;
+  box-shadow: none;
+  pointer-events: none;
+}
+
 @media (max-width: 768px) {
   .section-delivery,
   .section-batches,
@@ -3964,6 +3978,18 @@ button {
   border-color: var(--color-espresso);
   background-color: var(--color-espresso);
   color: var(--color-cream);
+}
+
+.plan-chip-btn.plan-chip-locked {
+  background-color: var(--color-sand, #EDE7DC);
+  border-style: dashed;
+  color: var(--color-taupe, #7D7358);
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.plan-chip-btn.plan-chip-locked:hover {
+  border-color: var(--color-border);
 }
 
 .plan-chip-title {

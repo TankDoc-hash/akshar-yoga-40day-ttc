@@ -76,8 +76,14 @@ assert(allImgsHaveDims, `All ${imgTags.length} <img> tags define explicit width 
   assert(html.includes(`id="${tab}"`), `Interactive tab panel #${tab} exists in DOM for SEO`);
 });
 assert(js.includes('initProgrammeTabs'), 'initProgrammeTabs() implemented in app.js');
-['standard-india', 'standard-intl', 'advanced', 'exclusive'].forEach(plan => {
+['standard-india', 'standard-intl'].forEach(plan => {
   assert(html.includes(`checkout.html?plan=${plan}`), `Payment card links to checkout.html?plan=${plan}`);
+});
+['advanced', 'exclusive'].forEach(plan => {
+  assert(
+    html.includes(`class="btn btn-cta-locked" disabled aria-disabled="true" data-plan="${plan}"`),
+    `Payment card CTA is locked for ${plan}`
+  );
 });
 ['standard', 'advanced', 'exclusive'].forEach(plan => {
   assert(html.includes(`webinar.html?plan=${plan}`), `Payment card has Know More CTA to webinar.html?plan=${plan}`);
